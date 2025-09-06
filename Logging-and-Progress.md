@@ -1,6 +1,6 @@
 # Logging and Progress Management
 
-The logging and progress management systems work together to track user interactions, experiment results, and game progression. The logging system provides raw data collection, while the progress manager interprets this data to maintain game state.
+The logging and progress management systems work together to track user interactions, experiment results, and game progression. The logging system provides raw data collection, while the progress manager interprets this data to maintain game state. In this way, the logs saved by the game serve two purposes; both as experiment data and telemetry, and as state management between levels and app reloads.
 
 ## Logging System
 
@@ -58,15 +58,17 @@ Each log entry follows the format:
 ```
 timestamp,eventName,eventData
 ```
-Example of a complete game level:
+The `timestamp` should be an integer and the `eventName` should be a contiguous string (no spaces), but the `eventData` may be in any format decided for that specific event. That is, it is still parsed to a string when it is being written to a file, but each event may format that string according to the data being saved. Typically, this data is either blank, one value, or multiple values separated by spaces. Example of a simplified game level:
 ```
 1234567,gamelevelbegun,#FF5733           // Level starts with target color
 1234789,colorgenerated,2 #FF8C1A         // Color shown to user
 1235012,colorselected,2                  // User selects color
 1235345,colorssubmitted,happy_emoji_1    // Batch submitted
-1235567,finalcolors,[color data]         // Final results
+1235567,finalcolors,658F41 619140 5A9243 569348 56934C 5C914D 61904B 668F46 (1.000; 0.000; 0.000) (0.707; 0.707; 0.000) (0.000; 1.000; 0.000) (-0.707; 0.707; 0.000) (-1.000; 0.000; 0.000) (-0.615; -0.615; 0.000) (0.000; -0.869; 0.000) (0.707; -0.707; 0.000)
+// Final results ^^
 1235789,gamelevelend                     // Level complete
 ```
+Notice how some events save a color hex code, some an integer, and others a long list of values of different types. Adding to the fun is that some color hex codes are saved with "#" and some are not. Also worthy of note is that there is no log event that specifies the colors that were submitted, since this can be infered by tracking the selected/deselected colors up until the `colorsubmitted` event. A level of course typically shows colors in multiple stages, also separated by the `colorsubmitted` events. All the events in the game and how they are formatted can be viewed in the code [here](https://github.com/kuff/colorcrush/blob/main/Assets/Scripts/Colorcrush/Logging/ILogEvent.cs).
 
 ### Separating Game Levels
 Game levels are clearly delimited by `gamelevelbegun` and `gamelevelend` events. All events between these markers belong to that level:
@@ -205,14 +207,14 @@ def analyze_color_perception(final_colors_event):
     return {
         'average_distance': avg_distance,
         'best_direction': {
-            'angle': max_idx * 45,  # 8 directions = 45 degrees each
-            'color': colors[max_idx],
-            'distance': distances[max_idx]
+            'angle': min_idx * 45,  # 8 directions = 45 degrees each
+            'color': colors[min_idx],
+            'distance': distances[min_idx]  # Because a small distance to the base color is good
         },
         'worst_direction': {
-            'angle': min_idx * 45,
-            'color': colors[min_idx],
-            'distance': distances[min_idx]
+            'angle': max_idx * 45,
+            'color': colors[max_idx],
+            'distance': distances[max_idx]
         }
     }
 ```
