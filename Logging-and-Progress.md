@@ -188,7 +188,7 @@ def get_experiment_selections(df, target_color):
 ```
 
 ### Analyzing Results
-Example of processing ColorMatrixResults:
+[This section](https://github.com/kuff/colorcrush/wiki/Color-Experiment-System#result-representation) details how experiment results are represented. Example of processing ColorMatrixResults:
 ```python
 import numpy as np
 
